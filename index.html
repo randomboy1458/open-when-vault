@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open When Vault</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* Password Screen */
+        .password-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(to bottom right, #ffc8dd, #bde0fe);
+        }
+        
+        .vault-image-container {
+            margin-bottom: 25px;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border: 6px solid white;
+            background-color: white;
+        }
+        
+        .vault-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .password-title {
+            font-size: 2.5rem;
+            color: #ff5d8f;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .password-subtitle {
+            color: #6d6875;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            max-width: 500px;
+        }
+        
+        .password-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 3px solid #ffafcc;
+            border-radius: 12px;
+            outline: none;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            background-color: #fff;
+            color: #ff5d8f;
+            font-weight: bold;
+        }
+        
+        .password-input::placeholder {
+            letter-spacing: 0;
+            color: #ccc;
+        }
+        
+        .password-submit {
+            padding: 12px 35px;
+            background: linear-gradient(to right, #ff5d8f, #ff8fab);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 93, 143, 0.4);
+        }
+        
+        .password-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 93, 143, 0.6);
+        }
+        
+        .error-message {
+            color: #ff3e6c;
+            margin-top: 15px;
+            font-weight: bold;
+            height: 25px;
+            visibility: hidden;
+        }
+        
+        .hint {
+            margin-top: 30px;
+            color: #6d6875;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+        
+        /* Main Vault Screen */
+        .vault-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(to bottom right, #a2d2ff, #ffafcc);
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        .header-title {
+            font-size: 2.8rem;
+            color: #ff5d8f;
+            font-weight: 800;
+            text-shadow: 2px 2px 0 #ffafcc;
+            letter-spacing: 2px;
+        }
+        
+        .header-subtitle {
+            color: #6d6875;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        .boxes-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        .floating-box {
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            z-index: 5;
+            user-select: none;
+        }
+        
+        .floating-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+        }
+        
+        .floating-box-content {
+            pointer-events: none;
+        }
+        
+        /* Message Screen */
+        .message-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            background: linear-gradient(to bottom right, #cdb4db, #ffc8dd);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .message-title {
+            font-size: 2.5rem;
+            color: #ff5d8f;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .message-subtitle {
+            color: #6d6875;
+            font-size: 1.2rem;
+        }
+        
+        .message-content {
+            flex: 1;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            line-height: 1.6;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        
+        .message-footer {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .love-button {
+            padding: 15px 40px;
+            background: linear-gradient(to right, #ff5d8f, #ff8fab);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 93, 143, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .love-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 93, 143, 0.6);
+            background: linear-gradient(to right, #ff3e6c, #ff7090);
+        }
+        
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: #ff5d8f;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            transform: scale(1.1);
+            background-color: white;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                height: 90vh;
+            }
+            
+            .vault-image-container {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .password-title {
+                font-size: 2rem;
+            }
+            
+            .header-title {
+                font-size: 2.2rem;
+            }
+            
+            .floating-box {
+                width: 110px;
+                height: 110px;
+                font-size: 1rem;
+            }
+            
+            .message-content {
+                padding: 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .vault-image-container {
+                width: 150px;
+                height: 150px;
+                border-width: 4px;
+            }
+            
+            .password-title {
+                font-size: 1.8rem;
+            }
+            
+            .header-title {
+                font-size: 1.8rem;
+            }
+            
+            .floating-box {
+                width: 90px;
+                height: 90px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes fadeOutUp {
+            0% { opacity: 1; transform: translate(-50%, -50%); }
+            100% { opacity: 0; transform: translate(-50%, -100px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Password Screen -->
+        <div class="password-screen" id="passwordScreen">
+            <!-- Your Vault Image from images/vault.png -->
+            <div class="vault-image-container">
+                <!-- Image path: images/vault.png -->
+                <img src="images/vault.png" alt="Secret Vault" class="vault-image">
+            </div>
+            
+            <h1 class="password-title">SECRET VAULT</h1>
+            <p class="password-subtitle">This vault contains special messages for you. Enter the password to unlock the love inside.</p>
+            
+            <div class="password-input-container">
+                <input type="password" class="password-input" id="passwordInput" placeholder="Enter password" maxlength="6">
+                <button class="password-submit" id="passwordSubmit">Unlock Vault</button>
+                <div class="error-message" id="errorMessage">Incorrect password. Try again!</div>
+            </div>
+            
+            <p class="hint">Hint: It's a special date in MM/DD/YY format</p>
+        </div>
+        
+        <!-- Main Vault Screen -->
+        <div class="vault-screen" id="vaultScreen">
+            <div class="header">
+                <h1 class="header-title">OPEN WHEN...</h1>
+                <p class="header-subtitle">Choose a box based on how you're feeling today</p>
+            </div>
+            
+            <div class="boxes-container" id="boxesContainer">
+                <!-- Floating boxes will be generated here -->
+            </div>
+        </div>
+        
+        <!-- Message Screen -->
+        <div class="message-screen" id="messageScreen">
+            <button class="back-button" id="backButton">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <div class="message-header">
+                <h1 class="message-title" id="messageTitle">Open When You're Sad</h1>
+                <p class="message-subtitle" id="messageSubtitle">A special message just for you</p>
+            </div>
+            
+            <div class="message-content" id="messageContent">
+                <!-- Message content will be inserted here -->
+            </div>
+            
+            <div class="message-footer">
+                <button class="love-button" id="loveButton">
+                    <i class="fas fa-heart"></i> I LOVE YOU <3
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password configuration
+        const CORRECT_PASSWORD = "250525";
+        const passwordScreen = document.getElementById('passwordScreen');
+        const vaultScreen = document.getElementById('vaultScreen');
+        const messageScreen = document.getElementById('messageScreen');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordSubmit = document.getElementById('passwordSubmit');
+        const errorMessage = document.getElementById('errorMessage');
+        const boxesContainer = document.getElementById('boxesContainer');
+        const backButton = document.getElementById('backButton');
+        const loveButton = document.getElementById('loveButton');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageSubtitle = document.getElementById('messageSubtitle');
+        const messageContent = document.getElementById('messageContent');
+        
+        // Box data with messages
+        const boxData = [
+            { 
+                id: 'sad', 
+                label: 'SAD', 
+                color: '#a2d2ff',
+                title: 'Open When You\'re Sad',
+                subtitle: 'I\'m here to brighten your day',
+                message: `My dearest love,<br><br>
+                
+                Hi precious, i hope you are fine, or get fine after reading my messages. firstly i am super upset you had to open this one because i always want to be there present whenever you want me but maybe i couldnt this time so that is probably why you opened this.. <br><br>
+                
+                You are an amazing girl and its okay to be not okay, and i am forever here for you regardless of how hard things get because you are my baby.. <br><br>
+                
+                Now to get you off the sad vibes, think about 3 things i like, then 3 things you like, 3 things we both like, 3 places to go together and 3 wishes to come true. once you answer all, take a breath and ask yourself, is the sadness over the feeling of all these 3s? <br><br>
+                
+                And most importantly, remember that this feeling is temporary. Brighter days are coming, and I'll be right here cheering you on through every single one. You're never alone in this.<br><br>
+                
+                Sending you all my love, kissus, and hugssssssssssss, Te quierooo.`
+            },
+            { 
+                id: 'happy', 
+                label: 'HAPPY', 
+                color: '#ffafcc',
+                title: 'Open When You\'re Happy',
+                subtitle: 'Let\'s celebrate this moment together!',
+                message: `My sunshine,<br><br>
+                
+                OLEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE MI CHICA, I am fucking excited you opened this one, wish you only get to this vault everytime you open the vault.. I am happyyyyyyyy!! <br><br>
+                
+                In no time i will be here to talk to you and then you can spill the entire thing to me and i cant express in words how excited thrilled and happy i am even writing this one. <br><br>
+                
+                And just so you know, you will have plenty of these good moments and happy vibes. this is just the start oleeeeeeeee.. <br><br>
+                
+                And lets do more to keep this happy vibes going, lets get this to more level and when i am here we will make this day even more happier (you can also fuck me, happy happy on both the ends) <br><br>
+                                
+                AND JUST KNOW I AM ALSO A PART OF THIS HAPPY MOMENT`
+            },
+            { 
+                id: 'grumpy', 
+                label: 'GRUMPY', 
+                color: '#ffd166',
+                title: 'Open When You\'re Grumpy',
+                subtitle: 'Let me help turn that frown upside down',
+                message: `Hey there, my adorable grump,<br><br>
+                
+                HEY HEY HEY my little baby, what got your pretty nose turned all red? is it the naughty kiddos, the bad behaving relative, someone being a bitch, or a thin air?.<br><br>
+                
+                But I love you my baby, my sweet princess, my cute angel, my honey, my world, my baby girl, my everythingggggggggg....so dont be grumpy, come to daddy! <br><br>
+                
+                And doc.Harsh can provide you medications to get you over this grumpy grumpy, go open tiktok, scroll 10. go open ig and scroll 10 and send them all to daddy, send them even if its not for him! <br><br>
+                
+                And if nothing works, call daddy and just jump in his arms and yap yap all your emotions.<br><br>
+                
+                But i am here for you, and will forever be here for you`
+            },
+            { 
+                id: 'needy', 
+                label: 'NEEDY', 
+                color: '#cdb4db',
+                title: 'Open When You\'re Feeling Needy',
+                subtitle: 'I\'m always here for you, always',
+                message: `My darling,<br><br>
+                
+                AWWWW my baby is needy.. i also need you here with me.. trust me i want youuuuuuuuuuuuuuuuuuu.<br><br>
+                
+                I want to be the person you can always come to when you're feeling this way. Whether you need words of affirmation, physical closeness (even if it's just in spirit right now), or someone to listen—I'm here. Your need for connection doesn't make you clingy; it makes you human, and it makes our bond stronger.<br><br>
+                
+                Today, I want you to imagine me giving you the biggest, longest, most comforting hug. Imagine me whispering how incredibly loved you are, how special you are to me, and how I'm not going anywhere. I'm your person, and I choose you every single day.<br><br>
+                
+                              
+                Text me, call me, or save up all these feelings for when we're together. I'm right here.`
+            },
+            { 
+                id: 'missing', 
+                label: 'MISSING ME', 
+                color: '#ff8fab',
+                title: 'Open When You\'re Missing Me',
+                subtitle: 'I\'m missing you too, always',
+                message: `My love,<br><br>
+                
+                I'm missing you so much right now too. Distance can be tough, but it never changes how deeply connected we are. Even when we're apart, you are all over my mind running around with the speed of light too.<br><br>
+                
+                Let's play a game: Look around you and find 3 things that remind you of me. Maybe it's the color of something I often wear, or a song that makes you think of us. I'm doing the same right now, and I promise I'll find at least three things too.<br><br>
+                
+                Close your eyes and remember our last call. The way we fit together perfectly, the sound of my laughter when you tell a joke, the feeling of being together at one place. These moments are stored in our hearts, always accessible no matter the distance between us.<br><br>
+                
+                I want you to know that every minute we are apart is a minute closer to when we will be together again. And until then, we have our memories, our future plans (KID5), and this incredible connection that distance can't touch.<br><br>
+                
+                I love you more than words can express, and I'm counting down until I can see your beautiful face. `
+            },
+            { 
+                id: 'scared', 
+                label: 'SCARED', 
+                color: '#bde0fe',
+                title: 'Open When You\'re Scared',
+                subtitle: 'You\'re braver than you know',
+                message: `My courageous one,<br><br>
+                
+                Fear can feel overwhelming, but I want you to remember something important: you have faced difficult things before and made it through. You are stronger than your fears, even when it doesn't feel that way.<br><br>
+                
+                Let's break this down together. What exactly are you scared of? And how can i help you, how can i hold you? .<br><br>
+                
+                Take a deep breath with me. In for four counts, hold for four, out for six. Let's do that three times together. Feel your feet on the ground. You are here, you are safe, and you are capable.<br><br>
+                
+                I believe in you completely. Whatever you're facing, you have the strength to handle it. And i am sorry if its because of me but remember i am here for you.. give yourself a moment and think of all the happy moments and calm down amor.<br><br>
+                
+                You've got this, my love. And I've got you. Always.`
+            },
+            { 
+                id: 'angry', 
+                label: 'ANGRY', 
+                color: '#ff686b',
+                title: 'Open When You\'re Angry',
+                subtitle: 'Let\'s channel this energy positively',
+                message: `My passionate love,<br><br>
+                
+                Anger is an emotion and any emotion is right, but each emotion can also be wrong in other's perspective.. i know you are mad and angry but i want you to wait just for 5 minutes and then think about it all over again.<br><br>
+                
+                Before we do anything else, let's make sure you're expressing this anger in healthy ways. Want to scream into a pillow? Go for it. Need to write a furious letter (that you don't send)? Perfect. Want to go for a brisk walk to burn off steam? Excellent idea.<br><br>
+                
+                Once you've released all this outta you, lets re try again... some hurt you? someone disrespected you? someone let you down? or whatever it is, talk to me.. let me be a part of this, trust me and come in my arms and tell me... if i cant solve, i will hug.<br><br>
+                
+                I'm on your side, always. Whether you need someone to validate your feelings, help problem-solve, or just listen while you vent—I'm here. Your fire is part of what makes you amazing, and together we can make sure it warms rather than burns.<br><br>
+                
+                However you're feeling, I love you. We'll work through this together.`
+            },
+            { 
+                id: 'hopeless', 
+                label: 'HOPELESS', 
+                color: '#a0c4ff',
+                title: 'Open When You\'re Feeling Hopeless',
+                subtitle: 'There is always hope, and I see it in you',
+                message: `My precious one,<br><br>
+                
+                When expectations lack and everything seems odd, its common to be hopeless... dark days eeri nights, i know how you feel... but remember, even in the darkest night sky, there is always a scent of light... and you my love, you are the light.<br><br>
+                
+                Let's look for just one small glimmer of light. It might be tiny—a pleasant memory, something you're looking forward to (even if it's small), or any good moments between us like the disco night callssss. Hold onto that one small thing.<br><br>
+                
+                I want you to think of 4 times in your life when you thought things wouldn't get better, but they did. You've made it through 100% of your worst days so far. That's a perfect track record.<br><br>
+                
+                I have enough hope for both of us right now, and I'm lending it to you. I believe in better days ahead. I believe in your strength. I believe in us. And I believe that even when you can't see the path forward, it's still there.<br><br>
+                
+                You are not alone in this. I'm holding your hand through the darkness until we reach the light again.`
+            },
+            { 
+                id: 'tired', 
+                label: 'TIRED', 
+                color: '#b5e48c',
+                title: 'Open When You\'re Tired',
+                subtitle: 'Rest is not a luxury—it\'s essential',
+                message: `My weary love,<br><br>
+                
+                You've been pushing so hard, haven't you? Your mind, body, and soul are asking for rest, and they deserve to have a moment for themselves. There is no shame in being tired and is why i made this vault.<br><br>
+                
+                I ask you to slow down, the world can wait. Responsibilities can be managed tomorrow. Right now, your most important job is to recharge. That might mean actual sleep, or it might mean quiet, or reading a book or painting.. anything that makes you, YOU.<br><br>
+                
+                Imagine I'm tucking you in with your favorite blanket, playing soft music, and bringing you a warm tea. I'm turning off the lights and whispering that everything will be okay. You don't have to be strong right now. You can just be, and that now you are in my arms and you are free to stop and have break because i will carry you in my arms.<br><br>
+                
+                Remember that rest is productive. It's how we rebuild our reserves so we can show up as our best selves. You can't pour from an empty cup, so let's focus on filling yours back up.<br><br>
+                
+                I love you exactly as you are—tired, energized, and everything in between. Rest a lot my love, and remember, daddy is always here!!.`
+            },
+            { 
+                id: 'horny', 
+                label: 'HORNY', 
+                color: '#ff758f',
+                title: 'Open When You\'re Feeling Frisky',
+                subtitle: 'I love that you desire me',
+                message: `My irresistible love,<br><br>
+                
+                Firstly you know the happiest one with this vault is me right, i know i know you bitchy girl... all horny right now... and needing stuff that daddy does to youuuu.<br><br>
+                
+                And just know how desperate i am to hold you in my arms kiss you in the shower while water flows down and i am holding you so close breaths exchange kisses on neck hands all around your body while you hold your bestfriend and i make my hand to my bestfriend.. and the fingers know their game tracing down the lip touching every cell while i bite your neck and poke my dick to your tummy...... yeah next to this is on call with me!!! (or you know the videos).<br><br>
+                
+                Remember that time when i got my own elephant by you... just know once i am home i will get it again for you.<br><br>
+                                               
+                I can't wait until we're together to express this desire in person. Until then, know that I'm thinking of you too, with warmth, affection, and yes—definitely some of what you're feeling right now. i wanna hold you kiss you make you feel what you always wanted and fuck you so hard you just feel me in you and yourself in me`
+            }
+        ];
+        
+        // Initialize floating boxes
+        function initFloatingBoxes() {
+            boxesContainer.innerHTML = '';
+            
+            boxData.forEach((box, index) => {
+                const boxElement = document.createElement('div');
+                boxElement.className = 'floating-box';
+                boxElement.id = `box-${box.id}`;
+                boxElement.innerHTML = `<div class="floating-box-content">${box.label}</div>`;
+                
+                // Set random initial position
+                const maxWidth = boxesContainer.clientWidth - 150;
+                const maxHeight = boxesContainer.clientHeight - 150;
+                const left = Math.random() * maxWidth;
+                const top = Math.random() * maxHeight;
+                
+                boxElement.style.left = `${left}px`;
+                boxElement.style.top = `${top}px`;
+                boxElement.style.backgroundColor = box.color;
+                
+                // Add click event
+                boxElement.addEventListener('click', () => openMessage(box));
+                
+                boxesContainer.appendChild(boxElement);
+                
+                // Animate floating
+                animateBox(boxElement, index);
+            });
+        }
+        
+        // Animate boxes to float around
+        function animateBox(box, index) {
+            let x = parseFloat(box.style.left);
+            let y = parseFloat(box.style.top);
+            let xDirection = Math.random() > 0.5 ? 1 : -1;
+            let yDirection = Math.random() > 0.5 ? 1 : -1;
+            let speed = 0.3 + Math.random() * 0.4;
+            
+            function moveBox() {
+                const maxWidth = boxesContainer.clientWidth - box.clientWidth;
+                const maxHeight = boxesContainer.clientHeight - box.clientHeight;
+                
+                x += xDirection * speed;
+                y += yDirection * speed;
+                
+                // Bounce off walls
+                if (x <= 0 || x >= maxWidth) {
+                    xDirection *= -1;
+                    // Add a little color change on bounce
+                    box.style.filter = `hue-rotate(${Math.random() * 20}deg)`;
+                }
+                
+                if (y <= 0 || y >= maxHeight) {
+                    yDirection *= -1;
+                    box.style.filter = `hue-rotate(${Math.random() * 20}deg)`;
+                }
+                
+                // Keep within bounds
+                x = Math.max(0, Math.min(x, maxWidth));
+                y = Math.max(0, Math.min(y, maxHeight));
+                
+                box.style.left = `${x}px`;
+                box.style.top = `${y}px`;
+                
+                requestAnimationFrame(moveBox);
+            }
+            
+            // Start animation with delay based on index for varied motion
+            setTimeout(moveBox, index * 100);
+        }
+        
+        // Open message for a specific box
+        function openMessage(boxData) {
+            vaultScreen.style.display = 'none';
+            messageScreen.style.display = 'flex';
+            
+            messageTitle.textContent = boxData.title;
+            messageSubtitle.textContent = boxData.subtitle;
+            messageContent.innerHTML = boxData.message;
+        }
+        
+        // Event Listeners
+        passwordSubmit.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+        
+        backButton.addEventListener('click', () => {
+            messageScreen.style.display = 'none';
+            vaultScreen.style.display = 'flex';
+        });
+        
+        loveButton.addEventListener('click', () => {
+            // Close vault and return to password screen
+            messageScreen.style.display = 'none';
+            vaultScreen.style.display = 'none';
+            passwordScreen.style.display = 'flex';
+            passwordInput.value = '';
+            errorMessage.style.visibility = 'hidden';
+            
+            // Add a little heart animation
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.fontSize = '30px';
+            heart.style.zIndex = '1000';
+            heart.style.left = '50%';
+            heart.style.top = '50%';
+            heart.style.transform = 'translate(-50%, -50%)';
+            heart.style.animation = 'fadeOutUp 1.5s forwards';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                document.body.removeChild(heart);
+            }, 1500);
+        });
+        
+        // Check password function
+        function checkPassword() {
+            const enteredPassword = passwordInput.value;
+            
+            if (enteredPassword === CORRECT_PASSWORD) {
+                // Correct password
+                passwordScreen.style.display = 'none';
+                vaultScreen.style.display = 'flex';
+                errorMessage.style.visibility = 'hidden';
+                
+                // Initialize floating boxes
+                initFloatingBoxes();
+                
+                // Reinitialize boxes on window resize
+                window.addEventListener('resize', initFloatingBoxes);
+            } else {
+                // Incorrect password
+                errorMessage.style.visibility = 'visible';
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                // Shake animation for wrong password
+                passwordScreen.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    passwordScreen.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        // Initialize with password screen visible
+        passwordScreen.style.display = 'flex';
+        vaultScreen.style.display = 'none';
+        messageScreen.style.display = 'none';
+        
+        // Focus on password input
+        passwordInput.focus();
+    </script>
+</body>
+</html>
